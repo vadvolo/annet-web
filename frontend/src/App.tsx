@@ -1,0 +1,33 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { ProtectedRoute } from './auth/ProtectedRoute'
+import { Login } from './auth/Login'
+import { Layout } from './components/Layout'
+import { Dashboard } from './pages/Dashboard'
+import { Inventory } from './pages/Inventory'
+import { DeviceDetail } from './pages/DeviceDetail'
+import { Diff } from './pages/Diff'
+import { Featureset } from './pages/Featureset'
+import { Containers } from './pages/Containers'
+import { Routing } from './pages/Routing'
+import { NotFound } from './pages/NotFound'
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/inventory" element={<Inventory />} />
+          <Route path="/device/:hostname" element={<DeviceDetail />} />
+          <Route path="/diff" element={<Diff />} />
+          <Route path="/featureset" element={<Featureset />} />
+          <Route path="/containers" element={<Containers />} />
+          <Route path="/routing" element={<Routing />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}

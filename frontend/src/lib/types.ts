@@ -1,0 +1,290 @@
+// Types mirroring the annet-oil REST API (base path /api/v0).
+// Source: github.com/vadvolo/annet-oil (internal/api/handlers/*, internal/annet/commands.go).
+
+// ---- Health ----------------------------------------------------------------
+
+export interface HealthResponse {
+  status: string
+  timestamp: string
+  version: string
+  service: string
+}
+
+export interface HealthCheckDetail {
+  status: string
+  message: string
+}
+
+export interface GnetcliStatus {
+  enabled: boolean
+  running: boolean
+  grpc_port: string
+  http_port: string
+  status: string
+  error: string
+  service_info: string
+}
+
+export interface HealthExtendedResponse extends HealthResponse {
+  gnetcli?: GnetcliStatus
+  checks?: Record<string, HealthCheckDetail>
+}
+
+// ---- Inventory -------------------------------------------------------------
+
+export interface DeviceInfo {
+  hostname: string
+  ip: string
+  port: number
+  vendor: string
+  platform: string
+  description: string
+  // Alternative names the device can be targeted by (diff/deploy filters accept
+  // either the hostname or one of these). Normalized via deviceAliases().
+  aliases?: string[] | string
+}
+
+export interface InventoryResponse {
+  devices: DeviceInfo[]
+  total: number
+}
+
+export interface InventoryFilter {
+  vendor?: string
+  platform?: string
+  pattern?: string
+}
+
+export interface ReloadResponse {
+  status: string
+  path: string
+  devices: number
+  reloaded_at: string
+}
+
+// ---- Config commands: gen / diff / patch / deploy --------------------------
+
+export interface CommandRequest {
+  filters?: string[]
+  generators?: string[]
+  exclude_generators?: string[]
+  container?: string
+  dry_run?: boolean
+  parallel?: boolean
+  timeout?: number
+  quiet?: boolean
+  extra_args?: string[]
+  environment?: Record<string, string>
+}
+
+export interface HostResult {
+  container: string
+  exit_code: number
+  stdout: string
+  stderr: string
+  error?: string
+  duration?: string
+}
+
+export interface CommandResponse {
+  success: boolean
+  results: Record<string, HostResult>
+  total_hosts: number
+  success_hosts: number
+  failed_hosts: number
+  error?: string
+}
+
+export type ConfigCommand = 'gen' | 'diff' | 'patch' | 'deploy'
+
+// ---- Execute (read-only device commands) -----------------------------------
+
+export interface ExecuteRequest {
+  host: string
+  command: string
+  device?: string
+}
+
+export interface ExecuteResponse {
+  output: string
+  error?: string
+  status: number
+}
+
+// ---- Check -----------------------------------------------------------------
+
+export interface CheckRequest {
+  host: string
+  ports?: number[]
+  login?: boolean
+  timeout?: number
+}
+
+export interface PortResult {
+  port: number
+  open: boolean
+  latency_ms: number
+  error: string
+}
+
+export interface CheckError {
+  type: string
+  message: string
+}
+
+export interface CheckResult {
+  hostname: string
+  ip: string
+  vendor: string
+  timestamp: string
+  duration_ms: number
+  reachable: boolean
+  login: string
+  login_user?: string
+  ports: PortResult[]
+  error?: CheckError
+}
+
+// ---- Operational state -----------------------------------------------------
+
+export type StateSection = 'facts' | 'interfaces' | 'lldp' | 'mac' | 'arp' | 'routes' | 'all'
+
+export interface StateRequest {
+  host: string
+  vendor?: string
+  states?: StateSection[]
+  force?: boolean
+}
+
+export interface Facts {
+  hostname: string
+  vendor: string
+  model: string
+  serial: string
+  os_version: string
+  uptime: string
+}
+
+export interface Interface {
+  name: string
+  admin_status: string
+  oper_status: string
+  description: string
+  mac: string
+  mtu: number
+  speed_mbps: number
+  ipv4: string[]
+  ipv6: string[]
+}
+
+export interface LldpNeighbor {
+  local_port: string
+  remote_system: string
+  remote_port: string
+  remote_chassis: string
+  remote_mgmt_ip: string
+}
+
+export interface MacEntry {
+  mac: string
+  vlan: number
+  interface: string
+  type: string
+}
+
+export interface ArpEntry {
+  ip: string
+  mac: string
+  interface: string
+}
+
+export interface RouteEntry {
+  prefix: string
+  next_hop: string
+  interface: string
+  protocol: string
+}
+
+export interface StateSectionMeta {
+  type: string
+  cached: boolean
+}
+
+export interface StateError {
+  type: string
+  message: string
+}
+
+export interface DeviceState {
+  host: string
+  vendor: string
+  platform: string
+  collected_at: string
+  facts?: Facts
+  interfaces?: Interface[]
+  lldp_neighbors?: LldpNeighbor[]
+  mac_table?: MacEntry[]
+  arp_table?: ArpEntry[]
+  routes?: RouteEntry[]
+  sections?: StateSectionMeta[]
+  errors?: StateError[]
+}
+
+// ---- Featureset ------------------------------------------------------------
+
+export interface FeatureSetRequest {
+  vendor?: string
+  model: string
+  version?: string
+  feature?: string
+  host?: string
+}
+
+export interface FeatureMode {
+  name: string
+  support: string
+  notes: string
+}
+
+export interface Feature {
+  name: string
+  category: string
+  title: string
+  support: string
+  notes: string
+  modes?: FeatureMode[]
+  refs?: string[]
+}
+
+export interface FeatureSet {
+  vendor: string
+  model: string
+  version: string
+  family: string
+  platform: string
+  matched: boolean
+  features: Feature[]
+  warnings?: string[]
+}
+
+// ---- Containers ------------------------------------------------------------
+
+export interface ContainerStatus {
+  name: string
+  container_name: string
+  description: string
+  default: boolean
+  status: string
+  error: string
+}
+
+export type ContainersResponse = Record<string, ContainerStatus>
+
+// ---- Routing ---------------------------------------------------------------
+
+export type RoutingTable = Record<string, string>
+
+export interface RoutingEntryRequest {
+  hostname: string
+  container?: string
+}
