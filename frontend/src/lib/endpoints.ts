@@ -19,6 +19,9 @@ import type {
   RoutingEntryRequest,
   RoutingTable,
   StateRequest,
+  TopologyCollectRequest,
+  TopologyCollectResponse,
+  TopologyGraph,
 } from './types'
 
 export const health = {
@@ -69,4 +72,15 @@ export const routing = {
   add: (req: RoutingEntryRequest) => apiRequest<{ message: string }>('/routing', { method: 'POST', body: req }),
   remove: (hostname: string) =>
     apiRequest<{ message: string }>('/routing', { method: 'DELETE', body: { hostname } }),
+}
+
+export const topology = {
+  // Whole graph, or the subgraph within `depth` hops of `host`.
+  graph: (params: { host?: string; depth?: number } = {}, signal?: AbortSignal) =>
+    apiRequest<TopologyGraph>('/topology', {
+      query: { host: params.host, depth: params.depth },
+      signal,
+    }),
+  collect: (req: TopologyCollectRequest) =>
+    apiRequest<TopologyCollectResponse>('/topology/collect', { method: 'POST', body: req }),
 }

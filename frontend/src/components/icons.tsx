@@ -127,6 +127,27 @@ export function IconSearch(p: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function IconTopology(p: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...p}>
+      <circle cx="12" cy="5" r="2.4" />
+      <circle cx="5" cy="18" r="2.4" />
+      <circle cx="19" cy="18" r="2.4" />
+      <path d="M12 7.4 6.6 15.9M12 7.4l5.4 8.5M7.4 18h9.2" />
+    </svg>
+  )
+}
+
+export function IconDocs(p: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
+      <path d="M14 3v5h5" />
+      <path d="M8 13h8M8 17h5" />
+    </svg>
+  )
+}
+
 export function IconRocket(p: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} {...p}>

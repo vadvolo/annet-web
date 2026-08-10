@@ -9,9 +9,11 @@ import { deviceAliases } from '@/lib/format'
 import { OperationalState } from './device/OperationalState'
 import { ExecCommands } from './device/ExecCommands'
 import { CheckTab } from './device/CheckTab'
+import { NeighborsView } from '@/components/NeighborsView'
 
 const TABS = [
   { key: 'state', label: 'Operational State' },
+  { key: 'neighbors', label: 'Neighbors' },
   { key: 'diff', label: 'Diff → Deploy' },
   { key: 'exec', label: 'Exec Commands' },
   { key: 'check', label: 'Check' },
@@ -65,6 +67,7 @@ export function DeviceDetail() {
       </div>
 
       {active === 'state' && <OperationalState host={host} />}
+      {active === 'neighbors' && <NeighborsView host={host} />}
       {active === 'diff' && (
         <div className="space-y-4">
           {aliases.length > 0 && (

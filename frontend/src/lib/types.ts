@@ -288,3 +288,53 @@ export interface RoutingEntryRequest {
   hostname: string
   container?: string
 }
+
+// ---- Topology --------------------------------------------------------------
+// Mirrors annet-oil internal/topology (GET /topology, POST /topology/collect).
+
+export type TopologyStatus = 'up' | 'down' | 'unknown'
+export type TopologySource = 'lldp' | 'cdp' | 'ip'
+
+export interface TopologyNode {
+  host: string
+  status: TopologyStatus
+  mgmt_ip?: string
+  last_seen: string
+}
+
+export interface TopologyEdge {
+  local_host: string
+  local_port?: string
+  remote_host: string
+  remote_port?: string
+  remote_mgmt_ip?: string
+  source: TopologySource
+  status: TopologyStatus
+  last_seen: string
+}
+
+export interface TopologyGraph {
+  nodes: TopologyNode[]
+  edges: TopologyEdge[]
+}
+
+export interface TopologyCollectRequest {
+  hosts: string[]
+  sources?: TopologySource[]
+  vendor?: string
+  force?: boolean
+}
+
+export interface TopologyCollectHostResult {
+  host: string
+  reachable: boolean
+  edges?: number
+  error?: string
+}
+
+export interface TopologyCollectResponse {
+  polled: number
+  up: number
+  down: number
+  per_host: TopologyCollectHostResult[]
+}

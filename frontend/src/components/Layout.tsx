@@ -9,10 +9,12 @@ import {
   IconContainers,
   IconDashboard,
   IconDiff,
+  IconDocs,
   IconFeature,
   IconInventory,
   IconLogout,
   IconRouting,
+  IconTopology,
 } from './icons'
 
 interface NavEntry {
@@ -26,9 +28,11 @@ const NAV: NavEntry[] = [
   { to: '/', label: 'Dashboard', icon: IconDashboard, end: true },
   { to: '/inventory', label: 'Inventory', icon: IconInventory },
   { to: '/diff', label: 'Diff & Deploy', icon: IconDiff },
+  { to: '/topology', label: 'Topology', icon: IconTopology },
   { to: '/featureset', label: 'Feature Set', icon: IconFeature },
   { to: '/containers', label: 'Containers', icon: IconContainers },
   { to: '/routing', label: 'Routing', icon: IconRouting },
+  { to: '/docs', label: 'Docs', icon: IconDocs },
 ]
 
 export function Layout() {

@@ -6,9 +6,11 @@ import { Dashboard } from './pages/Dashboard'
 import { Inventory } from './pages/Inventory'
 import { DeviceDetail } from './pages/DeviceDetail'
 import { Diff } from './pages/Diff'
+import { Topology } from './pages/Topology'
 import { Featureset } from './pages/Featureset'
 import { Containers } from './pages/Containers'
 import { Routing } from './pages/Routing'
+import { Docs } from './pages/Docs'
 import { NotFound } from './pages/NotFound'
 
 export default function App() {
@@ -21,9 +23,11 @@ export default function App() {
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/device/:hostname" element={<DeviceDetail />} />
           <Route path="/diff" element={<Diff />} />
+          <Route path="/topology" element={<Topology />} />
           <Route path="/featureset" element={<Featureset />} />
           <Route path="/containers" element={<Containers />} />
           <Route path="/routing" element={<Routing />} />
+          <Route path="/docs" element={<Docs />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Route>

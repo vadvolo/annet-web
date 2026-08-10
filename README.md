@@ -12,14 +12,22 @@ annet-oil REST API (`/api/v0`, Bearer token). See [`PLAN.md`](./PLAN.md) for the
 |------|---------|
 | **Dashboard** — health, containers, inventory summary | `/health/extended`, `/containers`, `/inventory` |
 | **Inventory** — devices, filters, hot-reload | `/inventory`, `/inventory/reload` |
-| **Device** — Operational State · Diff → Deploy · Exec Commands · Check | `/state`, `/diff`, `/deploy`, `/execute`, `/check` |
+| **Device** — Operational State · Neighbors · Diff → Deploy · Exec Commands · Check | `/state`, `/topology`, `/diff`, `/deploy`, `/execute`, `/check` |
 | **Diff & Deploy** — pick targets, diff, deploy (dry-run + confirm) | `/diff`, `/deploy` |
+| **Topology** — discover & browse device neighbors (LLDP/CDP/IP) as a graph | `/topology`, `/topology/collect` |
 | **Feature Set** — platform capability lookup | `/featureset` |
 | **Containers** — backend status | `/containers` |
 | **Routing** — hostname → container mapping | `/routing` |
+| **Docs** — in-app English user guide | — |
 
 Auth: on the login screen enter the API base URL (or leave empty for the same-origin nginx
 proxy) and a Bearer token; validated against `/health` and stored in `localStorage`.
+
+## Documentation
+
+- In-app guide at **`/docs`** (English) — [`frontend/src/pages/Docs.tsx`](./frontend/src/pages/Docs.tsx).
+- Printable guides in [`docs/`](./docs) — English and Serbian (Latin) `.docx` with screenshots,
+  covering exec commands, diff, diff & deploy, and topology.
 
 ## Quick start (Docker)
 
