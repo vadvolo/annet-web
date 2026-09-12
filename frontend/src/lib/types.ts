@@ -338,3 +338,62 @@ export interface TopologyCollectResponse {
   down: number
   per_host: TopologyCollectHostResult[]
 }
+
+// ---- Checkeast / stored diffs (S3 archive) ---------------------------------
+
+/** One archived per-host diff, parsed from its S3 object key. */
+export interface StoredDiff {
+  key: string
+  host: string
+  run_id: string
+  timestamp: string
+  size: number
+  last_modified: string
+}
+
+/** Response of GET /checkeast/runs. `enabled` is false when archival is off. */
+export interface StoredDiffList {
+  enabled: boolean
+  diffs: StoredDiff[]
+}
+
+// ---- Audit trail -----------------------------------------------------------
+
+export interface AuditEventError {
+  type: string
+  message: string
+}
+
+/** One recorded action (mirrors internal/audit.Event). */
+export interface AuditEvent {
+  id: number
+  timestamp: string
+  actor: string
+  actor_role?: string
+  source: string // api | cli | ssh | mcp
+  action: string // gen | diff | patch | deploy | execute | check | state | rfc_*
+  devices?: string[]
+  command?: string
+  params?: Record<string, unknown>
+  success: boolean
+  duration_ms?: number
+  error?: AuditEventError
+  request_id?: string
+}
+
+export interface AuditEventList {
+  events: AuditEvent[]
+  total: number
+}
+
+export interface AuditFilter {
+  actor?: string
+  device?: string
+  action?: string
+  source?: string
+  from?: string
+  to?: string
+  success?: boolean
+  limit?: number
+  offset?: number
+}

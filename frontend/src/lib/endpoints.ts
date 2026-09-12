@@ -16,9 +16,12 @@ import type {
   InventoryFilter,
   InventoryResponse,
   ReloadResponse,
+  AuditEventList,
+  AuditFilter,
   RoutingEntryRequest,
   RoutingTable,
   StateRequest,
+  StoredDiffList,
   TopologyCollectRequest,
   TopologyCollectResponse,
   TopologyGraph,
@@ -72,6 +75,22 @@ export const routing = {
   add: (req: RoutingEntryRequest) => apiRequest<{ message: string }>('/routing', { method: 'POST', body: req }),
   remove: (hostname: string) =>
     apiRequest<{ message: string }>('/routing', { method: 'DELETE', body: { hostname } }),
+}
+
+// Audit trail (who ran which command). Requires audit.enabled + PostgreSQL.
+export const audit = {
+  list: (filter: AuditFilter = {}, signal?: AbortSignal) =>
+    apiRequest<AuditEventList>('/audit', { query: { ...filter }, signal }),
+}
+
+// Stored diffs archived to S3 by the /checkeast endpoint.
+export const checkeast = {
+  // Archived per-host diffs, newest first; optionally filtered to one device.
+  runs: (host?: string, signal?: AbortSignal) =>
+    apiRequest<StoredDiffList>('/checkeast/runs', { query: { host }, signal }),
+  // Raw diff text (or decoded combined JSON) for one archived object key.
+  object: (key: string, signal?: AbortSignal) =>
+    apiRequest<string>('/checkeast/object', { query: { key }, signal }),
 }
 
 export const topology = {

@@ -148,6 +148,25 @@ export function IconDocs(p: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function IconArchive(p: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...p}>
+      <rect x="3" y="4" width="18" height="4" rx="1" />
+      <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" />
+      <path d="M10 12h4" />
+    </svg>
+  )
+}
+
+export function IconAudit(p: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...p}>
+      <path d="M9 3h6a1 1 0 0 1 1 1v1h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2V4a1 1 0 0 1 1-1z" />
+      <path d="M9 13l2 2 4-4" />
+    </svg>
+  )
+}
+
 export function IconRocket(p: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} {...p}>
