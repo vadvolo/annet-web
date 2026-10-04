@@ -18,6 +18,12 @@ import type {
   ReloadResponse,
   AuditEventList,
   AuditFilter,
+  AuditStats,
+  AuditStatsFilter,
+  ReportSummary,
+  ReportDeviceList,
+  ReportDeviceFilter,
+  ReportTrend,
   RoutingEntryRequest,
   RoutingTable,
   StateRequest,
@@ -77,10 +83,24 @@ export const routing = {
     apiRequest<{ message: string }>('/routing', { method: 'DELETE', body: { hostname } }),
 }
 
+// Device-availability report (health sweep result.json + trend).
+export const report = {
+  summary: (signal?: AbortSignal) => apiRequest<ReportSummary>('/report', { signal }),
+  devices: (f: ReportDeviceFilter = {}, signal?: AbortSignal) =>
+    apiRequest<ReportDeviceList>('/report/devices', { query: { ...f }, signal }),
+  trend: (days = 7, signal?: AbortSignal) =>
+    apiRequest<ReportTrend>('/report/trend', { query: { days }, signal }),
+  raw: (host: string, signal?: AbortSignal) =>
+    apiRequest<string>('/report/raw', { query: { host }, signal }),
+}
+
 // Audit trail (who ran which command). Requires audit.enabled + PostgreSQL.
 export const audit = {
   list: (filter: AuditFilter = {}, signal?: AbortSignal) =>
     apiRequest<AuditEventList>('/audit', { query: { ...filter }, signal }),
+  // Aggregated statistics for the audit dashboard.
+  stats: (filter: AuditStatsFilter = {}, signal?: AbortSignal) =>
+    apiRequest<AuditStats>('/audit/stats', { query: { ...filter }, signal }),
 }
 
 // Stored diffs archived to S3 by the /checkeast endpoint.

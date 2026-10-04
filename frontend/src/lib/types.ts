@@ -397,3 +397,134 @@ export interface AuditFilter {
   limit?: number
   offset?: number
 }
+
+// ---- Audit dashboard (aggregated stats) ------------------------------------
+
+export interface AuditBucket {
+  key: string
+  count: number
+  success: number
+  failure: number
+  avg_duration_ms: number
+}
+export interface AuditTimeBucket {
+  bucket: string // RFC3339
+  count: number
+  success: number
+  failure: number
+}
+export interface AuditSummary {
+  total: number
+  success: number
+  failure: number
+  avg_duration_ms: number
+}
+export interface AuditStats {
+  summary: AuditSummary
+  interval: string
+  timeline: AuditTimeBucket[]
+  by_action: AuditBucket[]
+  by_source: AuditBucket[]
+  by_status: AuditBucket[]
+  by_command: AuditBucket[]
+  by_error_type: AuditBucket[]
+  by_actor: AuditBucket[]
+  by_vendor: AuditBucket[]
+}
+// Same filters as AuditFilter minus pagination, plus the timeline interval and
+// per-cut cap.
+export interface AuditStatsFilter {
+  actor?: string
+  device?: string
+  action?: string
+  source?: string
+  from?: string
+  to?: string
+  success?: boolean
+  interval?: 'hour' | 'day' | 'week' | 'month'
+  top?: number
+}
+
+// ---- Availability report (device health sweep) -----------------------------
+
+export interface ReportVendorStat {
+  vendor: string
+  total: number
+  reachable: number
+  login_ok: number
+  commands_ok: number
+}
+
+export interface ReportSummary {
+  generated_at: string
+  duration_ms: number
+  total: number
+  reachable: number
+  unreachable: number
+  login_ok: number
+  login_failed: number
+  login_skipped: number
+  commands_ok: number
+  commands_failed: number
+  commands_skipped: number
+  commands_run: boolean
+  vendors: ReportVendorStat[]
+}
+
+export interface ReportPort {
+  port: number
+  open: boolean
+  latency_ms?: number
+  error?: string
+}
+
+export interface ReportCommand {
+  status: string // ok | failed | skipped
+  command?: string
+  output_bytes?: number
+  duration_ms?: number
+  error?: string
+}
+
+export interface ReportDevice {
+  hostname: string
+  ip: string
+  vendor?: string
+  timestamp: string
+  duration_ms: number
+  protocol?: string
+  reachable: boolean
+  login: string // ok | failed | skipped
+  login_user?: string
+  ports: ReportPort[]
+  commands?: ReportCommand
+  error?: { type: string; message: string }
+}
+
+export interface ReportDeviceList {
+  devices: ReportDevice[]
+  total: number
+}
+
+export interface TrendPoint {
+  generated_at: string
+  total: number
+  reachable: number
+  unreachable: number
+  login_ok: number
+  login_failed: number
+  commands_ok: number
+  commands_failed: number
+}
+
+export interface ReportTrend {
+  points: TrendPoint[]
+}
+
+export interface ReportDeviceFilter {
+  status?: string
+  vendor?: string
+  q?: string
+  limit?: number
+  offset?: number
+}
