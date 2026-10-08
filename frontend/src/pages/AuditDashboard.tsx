@@ -152,7 +152,7 @@ export function AuditDashboard() {
             <StatTile label="Total events" value={fmtInt(s.total)} tone="info" />
             <StatTile label="Success rate" value={`${successRate.toFixed(1)}%`} tone={successRate >= 90 ? 'ok' : successRate >= 70 ? 'warn' : 'error'} hint={`${fmtInt(s.success)} ok`} />
             <StatTile label="Failures" value={fmtInt(s.failure)} tone={s.failure === 0 ? 'ok' : 'error'} hint={s.total > 0 ? `${((s.failure / s.total) * 100).toFixed(1)}%` : undefined} />
-            <StatTile label="Avg duration" value={fmtDuration(s.avg_duration_ms)} tone="neutral" hint="per event" />
+            <StatTile label="Avg duration (ok)" value={fmtDuration(s.avg_duration_success_ms)} tone="neutral" hint={`${fmtDuration(s.avg_duration_ms)} incl. failed`} />
           </div>
 
           {/* Timeline */}

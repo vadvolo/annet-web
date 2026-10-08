@@ -418,6 +418,7 @@ export interface AuditSummary {
   success: number
   failure: number
   avg_duration_ms: number
+  avg_duration_success_ms: number // average over successful commands only
 }
 export interface AuditStats {
   summary: AuditSummary
