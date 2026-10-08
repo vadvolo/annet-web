@@ -44,8 +44,10 @@ export function Topology() {
   const toast = useToast()
   const qc = useQueryClient()
 
-  // Focus controls: empty host = whole graph; otherwise subgraph within `depth`.
+  // Focus controls: the graph is only shown for a focused host (subgraph within
+  // `depth`). focusInput is the draft text; focus is the applied host.
   const [focus, setFocus] = useState('')
+  const [focusInput, setFocusInput] = useState('')
   const [depth, setDepth] = useState(1)
 
   // Collect form.
@@ -54,10 +56,13 @@ export function Topology() {
   const [vendor, setVendor] = useState('')
   const [force, setForce] = useState(false)
 
+  // Focus-only: we never fetch the whole topology (it is too large to render
+  // usefully). The graph query runs only once a host is focused, returning just
+  // the subgraph within `depth` hops.
   const graphQ = useQuery({
-    queryKey: ['topology', focus || '*', focus ? depth : null],
-    queryFn: ({ signal }) =>
-      topology.graph(focus ? { host: focus, depth } : {}, signal),
+    queryKey: ['topology', focus, depth],
+    queryFn: ({ signal }) => topology.graph({ host: focus, depth }, signal),
+    enabled: Boolean(focus),
   })
   const graph: TopologyGraph = graphQ.data ?? { nodes: [], edges: [] }
 
@@ -114,6 +119,7 @@ export function Topology() {
 
   const applyFocus = (host: string) => {
     setFocus(host)
+    setFocusInput(host)
     setSelected(host || null)
   }
 
@@ -235,21 +241,26 @@ export function Topology() {
           </Card>
 
           <Card>
-            <CardHeader title="Focus" subtitle="Whole graph, or a subgraph around one host" />
+            <CardHeader title="Focus" subtitle="Show the subgraph around one host" />
             <div className="space-y-3 p-4">
-              <div className="flex gap-2">
-                <Input
-                  value={focus}
-                  onChange={(e) => setFocus(e.target.value)}
-                  placeholder="core1.example.com (empty = whole graph)"
-                  className="font-mono"
-                  spellCheck={false}
-                  autoComplete="off"
-                />
-                <Button variant="secondary" onClick={() => setSelected(focus || null)}>
-                  Apply
-                </Button>
-              </div>
+              <Field label="Host" hint="Enter a host to view its topology (the whole graph is not shown).">
+                <div className="flex gap-2">
+                  <Input
+                    value={focusInput}
+                    onChange={(e) => setFocusInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') applyFocus(focusInput.trim())
+                    }}
+                    placeholder="core1.example.com"
+                    className="font-mono"
+                    spellCheck={false}
+                    autoComplete="off"
+                  />
+                  <Button variant="secondary" onClick={() => applyFocus(focusInput.trim())}>
+                    Focus
+                  </Button>
+                </div>
+              </Field>
               <Field label={`Depth: ${depth} hop(s)`} hint="How many hops out from the focused host.">
                 <input
                   type="range"
@@ -262,8 +273,8 @@ export function Topology() {
                 />
               </Field>
               {focus && (
-                <Button size="sm" variant="ghost" onClick={() => applyFocus('')}>
-                  Clear focus — show whole graph
+                <Button size="sm" variant="ghost" onClick={() => { applyFocus(''); setFocusInput('') }}>
+                  Clear focus
                 </Button>
               )}
             </div>
@@ -288,7 +299,13 @@ export function Topology() {
                 </div>
               }
             />
-            {graphQ.isLoading ? (
+            {!focus ? (
+              <EmptyState
+                title="Focus a host"
+                description="Enter a host in the Focus panel to view its topology. The whole graph is not rendered."
+                icon={<IconTopology className="h-8 w-8" />}
+              />
+            ) : graphQ.isLoading ? (
               <LoadingPanel label="Loading topology…" />
             ) : graphQ.isError ? (
               <div className="p-4">
@@ -296,8 +313,8 @@ export function Topology() {
               </div>
             ) : graph.nodes.length === 0 ? (
               <EmptyState
-                title="No topology yet"
-                description="Collect neighbors from one or more hosts to build the graph."
+                title="No topology for this host"
+                description="No neighbors recorded within this depth. Collect neighbors first, or widen the depth."
                 icon={<IconTopology className="h-8 w-8" />}
               />
             ) : (
