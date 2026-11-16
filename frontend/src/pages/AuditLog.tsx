@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { audit } from '@/lib/endpoints'
+import { CopyButton } from '@/components/ui/CopyButton'
 import type { AuditEvent, AuditFilter } from '@/lib/types'
 import {
   PageHeader,
@@ -178,8 +180,8 @@ export function AuditLog() {
                       <Badge tone="info">{e.source}</Badge>
                     </TD>
                     <TD className="font-mono text-slate-100">{e.action}</TD>
-                    <TD className="max-w-xs truncate font-mono text-xs text-slate-400">
-                      {e.devices?.join(', ') || '—'}
+                    <TD className="max-w-xs font-mono text-xs text-slate-400">
+                      <DeviceLinks devices={e.devices} />
                     </TD>
                     <TD>
                       <Badge tone={e.success ? 'ok' : 'error'}>{e.success ? 'ok' : 'failed'}</Badge>
@@ -242,7 +244,12 @@ function AuditEventModal({ event, onClose }: { event: AuditEvent | null; onClose
         <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           <Detail label="Timestamp" value={formatTimestamp(event.timestamp)} />
           <Detail label="Actor" value={`${event.actor}${event.actor_role ? ` (${event.actor_role})` : ''}`} />
-          <Detail label="Devices" value={event.devices?.join(', ') || '—'} mono />
+          <div>
+            <dt className="text-xs uppercase tracking-wide text-slate-500">Devices</dt>
+            <dd className="mt-0.5 font-mono text-sm text-slate-200">
+              <DeviceLinks devices={event.devices} copy />
+            </dd>
+          </div>
           <Detail label="Duration" value={event.duration_ms != null ? `${event.duration_ms} ms` : '—'} />
           {event.command && <Detail label="Command" value={event.command} mono span2 />}
           {event.request_id && <Detail label="Request ID" value={event.request_id} mono />}
@@ -265,6 +272,34 @@ function AuditEventModal({ event, onClose }: { event: AuditEvent | null; onClose
         </dl>
       )}
     </Modal>
+  )
+}
+
+const devicePath = (d: string) => `/device/${encodeURIComponent(d)}`
+
+// DeviceLinks renders the audit event's devices as links to their device page.
+// Audit devices may be a hostname or a bare management IP; DeviceDetail resolves
+// either. stopPropagation keeps a click on the link (or copy button) from also
+// triggering the surrounding clickable row.
+function DeviceLinks({ devices, copy = false }: { devices?: string[]; copy?: boolean }) {
+  if (!devices || devices.length === 0) return <>—</>
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
+      {devices.map((d, i) => (
+        <span key={`${d}-${i}`} className="inline-flex items-center gap-1">
+          <Link
+            to={devicePath(d)}
+            onClick={(e) => e.stopPropagation()}
+            className="text-accent hover:underline"
+            title="Open device page"
+          >
+            {d}
+          </Link>
+          {copy && <CopyButton value={d} title="Copy device" />}
+          {!copy && i < devices.length - 1 && <span className="text-slate-600">,</span>}
+        </span>
+      ))}
+    </span>
   )
 }
 

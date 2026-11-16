@@ -33,12 +33,18 @@ export function DeviceDetail() {
     queryKey: ['inventory', {}],
     queryFn: ({ signal }) => inventory.list({}, signal),
   })
-  const device = useMemo(() => data?.devices.find((d) => d.hostname === host), [data, host])
+  // Resolve by hostname, management IP, or an alias — audit-log links may point
+  // at a bare IP (the sweep records devices by IP), not just the hostname.
+  const device = useMemo(
+    () => data?.devices.find((d) => d.hostname === host || d.ip === host || deviceAliases(d).includes(host)),
+    [data, host],
+  )
   const aliases = useMemo(() => (device ? deviceAliases(device) : []), [device])
 
-  // Which name to target diff/deploy with — the hostname or one of its aliases.
+  // Which name to target diff/deploy with — the resolved hostname (so an IP link
+  // still targets the real device name), else the URL param, else an alias.
   const [target, setTarget] = useState(host)
-  useEffect(() => setTarget(host), [host])
+  useEffect(() => setTarget(device?.hostname ?? host), [host, device])
 
   return (
     <div>
