@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/primitives'
 import { IconRefresh, IconSearch } from '@/components/icons'
 import { deviceAliases } from '@/lib/format'
 import { useToast } from '@/components/ui/Toast'
+import { CopyButton } from '@/components/ui/CopyButton'
 
 export function Inventory() {
   const navigate = useNavigate()
@@ -144,7 +145,10 @@ function DeviceRow({ device, onOpen }: { device: DeviceInfo; onOpen: () => void 
   return (
     <TR onClick={onOpen}>
       <TD className="font-mono text-slate-100">
-        {device.hostname}
+        <span className="inline-flex items-center gap-1.5">
+          {device.hostname}
+          <CopyButton value={device.hostname} title="Copy hostname" />
+        </span>
         {aliases.length > 0 && (
           <span className="mt-1 flex flex-wrap gap-1">
             {aliases.map((a) => (

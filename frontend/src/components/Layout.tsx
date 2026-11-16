@@ -6,13 +6,19 @@ import { health } from '@/lib/endpoints'
 import { Button, StatusDot } from './ui/primitives'
 import { cn } from './ui/cn'
 import {
+  IconArchive,
+  IconAudit,
+  IconPulse,
   IconContainers,
+  IconHeartbeat,
   IconDashboard,
   IconDiff,
+  IconDocs,
   IconFeature,
   IconInventory,
   IconLogout,
   IconRouting,
+  IconTopology,
 } from './icons'
 
 interface NavEntry {
@@ -25,10 +31,17 @@ interface NavEntry {
 const NAV: NavEntry[] = [
   { to: '/', label: 'Dashboard', icon: IconDashboard, end: true },
   { to: '/inventory', label: 'Inventory', icon: IconInventory },
+  { to: '/availability', label: 'Availability', icon: IconHeartbeat },
   { to: '/diff', label: 'Diff & Deploy', icon: IconDiff },
+  { to: '/diff-tracker', label: 'Diff Tracker', icon: IconArchive },
+  { to: '/audit', label: 'Audit Log', icon: IconAudit },
+  { to: '/audit-dashboard', label: 'Audit Dashboard', icon: IconPulse },
+  { to: '/topology', label: 'Topology', icon: IconTopology },
   { to: '/featureset', label: 'Feature Set', icon: IconFeature },
   { to: '/containers', label: 'Containers', icon: IconContainers },
   { to: '/routing', label: 'Routing', icon: IconRouting },
+  { to: '/vars', label: 'Config Vars', icon: IconFeature },
+  { to: '/docs', label: 'Docs', icon: IconDocs },
 ]
 
 export function Layout() {

@@ -22,6 +22,19 @@ export function formatTimestamp(value?: string): string {
   return d.toLocaleString()
 }
 
+/** Human-readable byte size (e.g. 1536 → "1.5 KB"). */
+export function formatBytes(n?: number): string {
+  if (!n || n <= 0) return '0 B'
+  const units = ['B', 'KB', 'MB', 'GB', 'TB']
+  let v = n
+  let i = 0
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024
+    i++
+  }
+  return `${v.toFixed(i === 0 ? 0 : 1)} ${units[i]}`
+}
+
 /** Parses a comma/space separated list into trimmed, non-empty tokens. */
 export function parseList(input: string): string[] {
   return input

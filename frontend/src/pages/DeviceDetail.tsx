@@ -9,10 +9,14 @@ import { deviceAliases } from '@/lib/format'
 import { OperationalState } from './device/OperationalState'
 import { ExecCommands } from './device/ExecCommands'
 import { CheckTab } from './device/CheckTab'
+import { StoredDiffs } from './device/StoredDiffs'
+import { NeighborsView } from '@/components/NeighborsView'
 
 const TABS = [
   { key: 'state', label: 'Operational State' },
+  { key: 'neighbors', label: 'Neighbors' },
   { key: 'diff', label: 'Diff → Deploy' },
+  { key: 'archive', label: 'Stored Diffs' },
   { key: 'exec', label: 'Exec Commands' },
   { key: 'check', label: 'Check' },
 ]
@@ -65,6 +69,7 @@ export function DeviceDetail() {
       </div>
 
       {active === 'state' && <OperationalState host={host} />}
+      {active === 'neighbors' && <NeighborsView host={host} />}
       {active === 'diff' && (
         <div className="space-y-4">
           {aliases.length > 0 && (
@@ -81,6 +86,9 @@ export function DeviceDetail() {
           )}
           <DiffDeployPanel request={{ filters: [target] }} targetSummary={target} />
         </div>
+      )}
+      {active === 'archive' && (
+        <StoredDiffs host={host} matchHosts={[host, device?.ip, ...aliases].filter((s): s is string => Boolean(s))} />
       )}
       {active === 'exec' && <ExecCommands host={host} vendor={device?.vendor} />}
       {active === 'check' && <CheckTab host={host} />}

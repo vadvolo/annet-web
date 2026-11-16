@@ -19,6 +19,12 @@ export default defineConfig({
         target: process.env.VITE_PROXY_TARGET || 'http://localhost:8080',
         changeOrigin: true,
       },
+      // orion-netvars ("nethub") service — strip the /netvars prefix.
+      '/netvars': {
+        target: process.env.VITE_NETVARS_TARGET || 'http://10.8.0.30:8184',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/netvars/, ''),
+      },
     },
   },
 })

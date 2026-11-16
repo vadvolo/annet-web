@@ -15,6 +15,8 @@ services:
     environment:
       # nginx proxies /api/* to this upstream (the annet-oil REST API).
       ANNET_OIL_UPSTREAM: "${ANNET_OIL_UPSTREAM:-http://host.docker.internal:8080}"
+      # orion-netvars (nethub) upstream; placeholder until nethub is deployed here.
+      NETVARS_UPSTREAM: "${NETVARS_UPSTREAM:-http://127.0.0.1:9999}"
     extra_hosts:
       # Lets the container reach an annet-oil running on the host machine.
       - "host.docker.internal:host-gateway"
