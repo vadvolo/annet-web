@@ -26,7 +26,7 @@ interface VendorCommands {
 
 function commandsFor(vendor?: string): VendorCommands {
   const v = (vendor ?? '').toLowerCase()
-  if (v.includes('mikrotik') || v.includes('routeros'))
+  if (v === 'ros' || v.includes('mikrotik') || v.includes('routeros'))
     return {
       family: 'RouterOS',
       placeholder: '/ip route print',
