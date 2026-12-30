@@ -529,3 +529,63 @@ export interface ReportDeviceFilter {
   limit?: number
   offset?: number
 }
+
+// --- netgrab device configuration (GET /config) ---
+export interface ConfigVersion {
+  timestamp: string // YYYYMMDD-HHMMSS (UTC)
+  has_parsed: boolean
+  has_raw: boolean
+}
+
+export interface ConfigInterface {
+  name: string
+  description?: string
+  enabled: boolean
+  type?: string
+  mtu?: number
+  mac_address?: string
+  ip_addresses?: string[]
+  mode?: string
+  access_vlan?: number
+  tagged_vlans?: number[]
+  parent?: string
+}
+
+export interface ConfigVLAN {
+  id: number
+  name?: string
+}
+
+export interface ConfigRoute {
+  prefix: string
+  next_hop?: string
+  distance?: number
+}
+
+export interface ParsedConfig {
+  hostname?: string
+  vendor?: string
+  platform?: string
+  model?: string
+  os_version?: string
+  serial?: string
+  management_ip?: string
+  source_command?: string
+  raw_config_sha256?: string
+  raw_config_bytes?: number
+  collected_at?: string
+  parser?: string
+  interfaces?: ConfigInterface[]
+  vlans?: ConfigVLAN[]
+  routes?: ConfigRoute[]
+  warnings?: string[]
+}
+
+export interface DeviceConfigResponse {
+  hostname: string
+  ip?: string
+  timestamp?: string
+  versions: ConfigVersion[]
+  parsed?: ParsedConfig
+  raw?: string
+}

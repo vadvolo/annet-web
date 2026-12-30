@@ -8,12 +8,14 @@ import { DiffDeployPanel } from '@/components/DiffDeployPanel'
 import { deviceAliases } from '@/lib/format'
 import { OperationalState } from './device/OperationalState'
 import { ExecCommands } from './device/ExecCommands'
+import { ConfigTab } from './device/ConfigTab'
 import { CheckTab } from './device/CheckTab'
 import { StoredDiffs } from './device/StoredDiffs'
 import { NeighborsView } from '@/components/NeighborsView'
 
 const TABS = [
   { key: 'state', label: 'Operational State' },
+  { key: 'config', label: 'Configuration' },
   { key: 'neighbors', label: 'Neighbors' },
   { key: 'diff', label: 'Diff → Deploy' },
   { key: 'archive', label: 'Stored Diffs' },
@@ -69,6 +71,7 @@ export function DeviceDetail() {
       </div>
 
       {active === 'state' && <OperationalState host={host} />}
+      {active === 'config' && <ConfigTab host={host} />}
       {active === 'neighbors' && <NeighborsView host={host} />}
       {active === 'diff' && (
         <div className="space-y-4">

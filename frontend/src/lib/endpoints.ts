@@ -6,6 +6,7 @@ import type {
   CommandRequest,
   CommandResponse,
   ConfigCommand,
+  DeviceConfigResponse,
   ContainersResponse,
   DeviceState,
   ExecuteRequest,
@@ -64,6 +65,12 @@ export const state = {
 export const check = {
   run: (req: CheckRequest, signal?: AbortSignal) =>
     apiRequest<CheckResult>('/check', { method: 'POST', body: req, signal }),
+}
+
+// Device configuration collected by the netgrab pipeline (read-only).
+export const deviceConfig = {
+  get: (host: string, version?: string, signal?: AbortSignal) =>
+    apiRequest<DeviceConfigResponse>('/config', { query: { host, version }, signal }),
 }
 
 export const execute = {
